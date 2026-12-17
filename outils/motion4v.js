@@ -11,7 +11,7 @@ const mont = b64(path.join(S, 'fonts', 'montserrat.woff2'), 'font/woff2');
 const cliente = b64(path.join(S, 'cut2', '17-cliente-portant-vetements.png'), 'image/png');
 const photo = b64(path.join(S, 'pro', 'out', '10-cliente-presente-vetement.jpg'), 'image/jpeg');
 const OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true });
-const FPS = 30, DUR = 21;
+const FPS = 30, DUR = 20.5;
 
 const towel = (y, c1, c2, w) => `<g transform="translate(${(600 - w) / 2},${y})">
 <rect x="6" y="14" width="${w}" height="104" rx="50" fill="rgba(0,0,0,.25)" filter="url(#bl)"/>
@@ -57,7 +57,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 #gj{top:480px;font-family:Anton;font-size:210px;line-height:1}
 #tw{position:absolute;left:160px;top:710px;width:760px}
 #ck{position:absolute;left:330px;top:690px;width:420px;transform-origin:50% 60%}
-#gs{top:1650px;font-weight:800;font-size:40px}#gs b{color:#ffc72c}
+#gs{top:1640px;font-weight:800;font-size:40px}#gs span{display:inline-block}#gs b{color:#ffc72c}
 /* S3 */
 #s3{background:#fff}
 #ph{position:absolute;left:0;right:0;top:620px;bottom:110px;overflow:hidden}#ph img{width:100%;height:100%;object-fit:cover;object-position:center 12%}
@@ -88,7 +88,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 <div class="sc" id="s2">
  <div class="abs" id="ga">GAGNEZ DU TEMPS</div><div class="abs" id="gw"><span>avec le</span></div><div class="abs" id="gj">JOKER</div>
  <div id="tw">${TOWELS}</div><div id="ck">${CLOCK}</div>
- <div class="abs" id="gs">Ramassage <b>·</b> Lavage <b>·</b> Repassage <b>·</b> Livraison</div></div>
+ <div class="abs" id="gs"><span id="g1">On ramasse</span> <b>·</b> <span id="g2">On lave</span> <b>·</b> <span id="g3">On repasse</span> <b>·</b> <span id="g4">On livre</span></div></div>
 <div class="sc" id="s3"><div id="ph"><img src="${photo}"></div><div class="fade"></div><div class="shade"></div>
  <div id="c1">Les corvées<br>que vous fuyez,</div><div id="c2">on les adore.</div>
  <div id="box"><img src="${logo}">JOKER</div>
@@ -107,27 +107,25 @@ const show=(id,t,a,b,fi=.35,fo=.35,mode='fade')=>{const i=eo(seg(t,a,a+fi)),o=eo
 const pop=(id,t,a,d=.5)=>{const e=$(id);const p=back(seg(t,a,a+d));e.style.opacity=cl(seg(t,a,a+.15));e.style.transform='scale('+(.3+.7*p)+')';};
 const up=(id,t,a,d=.6,dist=80)=>{const e=$(id);const p=eo(seg(t,a,a+d));e.style.opacity=p;e.style.transform='translateY('+((1-p)*dist)+'px)';};
 window.render=(t)=>{
- // S1 0-9.35 (voice-timed)
- const s1=$('s1'); const o1=eo(seg(t,9.0,9.35)); s1.style.opacity=t<9.35?1:0; s1.style.transform='translateX('+(-o1*1080)+'px)';
- up('l1',t,.1,.5,-40); up('q',t,.3,.6,50); pop('pill',t,2.1,.55);
+ // timings from word-level transcription of the voice (+0.2 s offset)
+ const s1=$('s1'); const o1=eo(seg(t,7.5,7.85)); s1.style.opacity=t<7.85?1:0; s1.style.transform='translateX('+(-o1*1080)+'px)';
+ up('l1',t,.1,.5,-40); up('q',t,.5,.5,50); pop('pill',t,2.2,.5);
  const w=eo(seg(t,.6,1.6)); $('who').style.transform='translateY('+((1-w)*900)+'px)';
- pop('k1',t,3.55,.45); pop('k2',t,5.75,.45); pop('k3',t,7.8,.45);
- // S2 9.0-12.25
- const s2=$('s2'); s2.style.opacity=(t>=9.0&&t<12.25)?1:0; s2.style.transform='translateX('+((1-eo(seg(t,9.0,9.35)))*1080 - eo(seg(t,11.9,12.25))*1080)+'px)';
- pop('ga',t,9.35,.45); pop('gw',t,9.75,.4); pop('gj',t,9.95,.45);
- const r=eo(seg(t,10.1,10.7)); $('tw').style.transform='translateY('+((1-r)*700)+'px)'; $('tw').style.opacity=r;
- const c=back(seg(t,10.5,11.0)); $('ck').style.transform='translateY('+((1-c)*-500)+'px) rotate('+(Math.sin(t*28)*6*seg(t,10.9,11.1)*(1-seg(t,11.6,11.8)))+'deg)'; $('ck').style.opacity=cl(seg(t,10.5,10.7));
+ pop('k1',t,3.6,.4); pop('k2',t,4.95,.4); pop('k3',t,6.6,.4);
+ const s2=$('s2'); s2.style.opacity=(t>=7.5&&t<12.28)?1:0; s2.style.transform='translateX('+((1-eo(seg(t,7.5,7.85)))*1080 - eo(seg(t,11.95,12.28))*1080)+'px)';
+ pop('ga',t,7.85,.4); pop('gw',t,8.3,.35); pop('gj',t,8.55,.4);
+ const r=eo(seg(t,8.6,9.2)); $('tw').style.transform='translateY('+((1-r)*700)+'px)'; $('tw').style.opacity=r;
+ const c=back(seg(t,8.9,9.4)); $('ck').style.transform='translateY('+((1-c)*-500)+'px) rotate('+(Math.sin(t*28)*6*seg(t,9.3,9.5)*(1-seg(t,9.9,10.1)))+'deg)'; $('ck').style.opacity=cl(seg(t,8.9,9.1));
  $('mh').setAttribute('transform','rotate('+(t*120)+')'); $('hh').setAttribute('transform','rotate('+(300+t*10)+')');
- up('gs',t,10.6,.4,40);
- // S3 11.9-17.6
- const s3=$('s3'); s3.style.opacity=(t>=11.9&&t<17.6)?(1-eo(seg(t,17.2,17.6))):0; s3.style.transform='translateX('+((1-eo(seg(t,11.9,12.25)))*1080)+'px)';
+ $('gs').style.opacity=t>=9.3?1:0;
+ for(const [id,a] of [['g1',9.4],['g2',10.1],['g3',10.62],['g4',11.28]]){const e=$(id);const p=back(seg(t,a,a+.35));e.style.opacity=cl(seg(t,a,a+.12));e.style.transform='scale('+(.3+.7*p)+')';e.style.color=(t>=a&&t<a+.7)?'#ffc72c':'#fff';}
+ const s3=$('s3'); s3.style.opacity=(t>=11.95&&t<16.74)?(1-eo(seg(t,16.4,16.74))):0; s3.style.transform='translateX('+((1-eo(seg(t,11.95,12.28)))*1080)+'px)';
  const ph=eo(seg(t,12.2,13.0)); $('ph').style.transform='translateY('+((1-ph)*500)+'px)';
- up('c1',t,12.3,.5,60); up('c2',t,13.85,.5,60); pop('box',t,12.5,.4);
- pop('cta',t,14.6,.5); up('url',t,15.1,.4,30); pop('qr',t,15.4,.45);
- // S4 17.2-21
- const s4=$('s4'); s4.style.opacity=t>=17.2?eo(seg(t,17.2,17.7)):0;
- pop('el',t,17.5,.6); up('es',t,17.9,.5,60); pop('ew',t,18.8,.5); up('eu',t,19.2,.4,30);
- document.body.style.opacity=1-eo(seg(t,20.6,21));
+ up('c1',t,12.28,.45,60); up('c2',t,13.36,.45,60); pop('box',t,12.5,.4);
+ pop('cta',t,14.82,.45); up('url',t,15.3,.4,30); pop('qr',t,15.6,.4);
+ const s4=$('s4'); s4.style.opacity=t>=16.4?eo(seg(t,16.4,16.8)):0;
+ pop('el',t,16.7,.55); up('es',t,17.5,.45,60); pop('ew',t,18.5,.45); up('eu',t,18.9,.4,30);
+ document.body.style.opacity=1-eo(seg(t,20.1,20.5));
 };
 </script></body></html>`;
 
@@ -135,7 +133,7 @@ window.render=(t)=>{
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   await p.setContent(html); await p.waitForTimeout(600);
-  for (let i = 0; i < FPS * DUR; i++) {
+  for (let i = 0; i < Math.round(FPS * DUR); i++) {
     await p.evaluate(t => window.render(t), i / FPS);
     await p.screenshot({ path: path.join(OUT, String(i).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 90 });
   }
